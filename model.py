@@ -84,8 +84,15 @@ def lazybuffer_binary_e(self, op, y):
     return LazyBuffer(r.astype(a.dtype))
 LazyBuffer.binary_e = lazybuffer_binary_e
 
-# Step 9 - lazybuffer_r (not yet solved)
-# TODO: implement
+# Step 9 - lazybuffer_r
+def lazybuffer_r(self, op, new_shape):
+    # TODO: reduce the underlying array along axis (SUM or MAX), keeping reduced dims as size 1
+    axes = tuple(i for i, (s, n) in enumerate(zip(self.shape, new_shape)) if s != n)
+    if op == ReduceOps.SUM: r = self._np.sum(axis=axes, keepdims=True)
+    elif op == ReduceOps.MAX: r = self._np.max(axis=axes, keepdims=True)
+    else: raise NotImplementedError(op)
+    return LazyBuffer(r)
+LazyBuffer.r = lazybuffer_r
 
 # Step 10 - lazybuffer_reshape (not yet solved)
 # TODO: implement
