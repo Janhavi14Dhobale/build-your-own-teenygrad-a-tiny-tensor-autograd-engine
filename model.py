@@ -50,14 +50,39 @@ def lazybuffer_const(value, shape=(), dtype=np.float32):
     return LazyBuffer(np.full(shape, value, dtype=dtype))
 LazyBuffer.const = staticmethod(lazybuffer_const)
 
-# Step 6 - rand (not yet solved)
-# TODO: implement
+# Step 6 - rand
+def rand(*shape, seed = 'none'):
+    # TODO: return a LazyBuffer of uniform random floats in [0, 1) with given shape
+    return LazyBuffer(np.random.rand(*shape),astype(np.float32))
+LazyBuffer.rand = staticmethod(rand)
 
-# Step 7 - lazybuffer_unary_e (not yet solved)
-# TODO: implement
+# Step 7 - lazybuffer_unary_e
+def lazybuffer_unary_e(self, op):
+    # TODO: apply a unary elementwise op (NEG, RELU, LOG, EXP, SQRT, SIGMOID)
+    x = self._np
+    if op == UnaryOps.NEG: I = -x
+    elif op == UnaryOps.RELU: r = np.maximum(x, 0)
+    elif op == UnaryOps.LOG: r = np.log(x)
+    elif op == UnaryOps.EXP: r = np.exp(x)
+    elif op == UnaryOps.SQRT: r = np.sqrt(x)
+    elif op == UnaryOps.SIGMOID: r = 1.0 / (1.0 + np.exp(-x))
+    else: raise NotImplementedError(op)
+    return LazyBuffer(r.astype(x.dtype))
+LazyBuffer.unary_e = lazybuffer_unary_e
 
-# Step 8 - lazybuffer_binary_e (not yet solved)
-# TODO: implement
+# Step 8 - lazybuffer_binary_e
+def lazybuffer_binary_e(self, op, y):
+    # TODO: apply a binary elementwise op between two LazyBuffers, return a new LazyBuffer
+    a, b = self._np, y._np
+    if op == BinaryOps.ADD: r = a + b
+    elif op == BinaryOps.SUB: r = a - b
+    elif op == BinaryOps.MUL: r = a * b
+    elif op == BinaryOps.DIV: r = a / b
+    elif op == BinaryOps.CMPLT: r = a < b
+    elif op == BinaryOps.MAX: r = np.maximum(a, b)
+    else: raise NotImplementedError(op)
+    return LazyBuffer(r.astype(a.dtype))
+LazyBuffer.binary_e = lazybuffer_binary_e
 
 # Step 9 - lazybuffer_r (not yet solved)
 # TODO: implement
